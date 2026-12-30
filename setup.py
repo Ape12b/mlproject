@@ -1,18 +1,16 @@
 from setuptools import find_packages, setup
 from typing import List
+from pathlib import Path
 
 def get_requirements(req_path:str)->List[str]:
     '''
     Fnction to return the list of requirements.
     '''
-    with open("requirements.txt", "r") as file:
-        requirements = file.read().splitlines()
-        try:
-            requirements.remove('-e .')
-        except:
-            pass
-        
-    return requirements
+    path = Path(req_path)
+    if not path.is_absolute():
+        path = Path(__file__).resolve().parent / path
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith(("#", "-e "))]
 
 setup(
     name="mlproject",
